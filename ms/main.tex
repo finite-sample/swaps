@@ -1,0 +1,160 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,booktabs,graphicx,float,xcolor,caption}
+\usepackage[round]{natbib}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\captionsetup{font=small,labelfont=bf}
+\input{../output/macros.tex}
+\title{Do individual covariate corrections add up?}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+When a regression uses predicted covariates, researchers with verified measurements can replace the predictions and refit the model. Can they predict the change in a coefficient by adding up the effects of correcting one row at a time? In two replication archives, isolated corrections track small random sets closely. At full correction their sum is \ArchiveHousingRatio\ times the actual change in the housing income coefficient and understates the change in the Reddit incivility coefficient by \ArchiveRedditUnderstatement\%. The housing coefficient itself barely moves. Both the discrepancy and the size of the change matter for interpretation.
+\end{abstract}
+
+\section{The comparison}
+Let $v(S)$ be the coefficient of interest after replacing the predicted covariates in rows $S$ with their reference measurements, holding every other row and every outcome fixed. If $N$ is the set of all paired rows, the discrepancy at full correction is
+\[
+R(N) = v(N)-v(\varnothing) - \sum_{i\in N}\{v(\{i\})-v(\varnothing)\}.
+\]
+Each term in the sum comes from a regression in which one row has been corrected. The first difference comes from a single regression with all corrections and the original proxy regression. A positive discrepancy means the sum predicts a smaller signed change than the refit gives. Applying the same calculation to subsets shows at what correction budgets the discrepancy becomes appreciable.
+
+The calculation answers a retrospective question about a fitted coefficient. Work on inference with predicted covariates uses verified observations to estimate population quantities \citep{kluger2025,fong2021}. Here both versions of the covariates are available for every candidate row, so the actual coefficient change can be checked directly.
+\section{What an influence approximation omits}
+
+Write $\widehat\beta=(X^\top X)^{-1}X^\top y$, $r=y-X\widehat\beta$, and
+$A=X^\top X$. For a coalition's design change $\Delta=X_S-X$, define
+\begin{align}
+ B_S&=X^\top\Delta+\Delta^\top X+\Delta^\top\Delta,\\
+ q_S&=\Delta^\top r-X^\top\Delta\widehat\beta
+                   -\Delta^\top\Delta\widehat\beta.
+\end{align}
+Subtracting the old normal equations from the new ones gives the exact identity
+\begin{equation}
+ \widehat\beta_S-\widehat\beta=(A+B_S)^{-1}q_S.
+ \label{eq:update}
+\end{equation}
+This is ordinary least-squares algebra, not a new influence-function result.
+For disjoint row corrections, $q_S$ is the sum of the individual paired-score
+changes. Dependence of the inverse matrix on $S$ can still make their coefficient
+effects nonadditive.
+
+We compare the exact target change with three additive baselines on the same
+correction sets. Let $e_t$ select the target coefficient. The paired-score baseline is $e_t^\top A^{-1}q_S$: it
+retains the finite quadratic score term while holding the inverse Gram matrix
+fixed. A feature-amplitude derivative additionally drops
+$-\Delta^\top\Delta\widehat\beta$. Finally, the single-repair baseline sums
+$v(\{i\})-v(\varnothing)$ over the chosen rows. It allows each isolated repair
+to change the inverse matrix, but ignores interactions among repairs.
+
+\section{Evidence from two replication archives}
+\label{sec:archives}
+
+We examine two archives selected because they provide paired predictions and
+reference measurements. The first is the housing dataset distributed with
+\citet{kluger2025}: 46,418 observations with measured income and housing prices,
+and both predicted and reference values for nightlights and road length.
+We regress housing price on an intercept, income, nightlights, and road length,
+using the archive's transformations. The target is the income coefficient per
+one standard deviation of income. A correction replaces both adjustment
+covariates for one row. Fixed centering and scaling improve numerical stability
+without changing the regression specification.
+
+The second is the Reddit application of \citet{fong2021}. We reproduce the
+archive's weighted support-vector classifier using its original 2,413-row
+training CSV and document-term matrix, then predict incivility for the separate
+613-row validation sample. No validation outcomes or labels enter classifier
+training or tuning. In that validation sample, we regress comment score,
+clamped to $[-10,10]$ as in the original application, on an intercept and
+incivility. Here a correction replaces the regressor of interest with its human
+label. This is a diagnostic of the validation sample, not a reproduction of the
+original paper's primary-sample estimate. Both targets are descriptive
+associations; neither comparison identifies a causal effect.
+
+Each row is a correction unit, including rows whose proxy already agrees with
+the reference. At seven budgets from 1\% to 100\% of rows, we compare direct
+least-squares refits with the same three additive approximations used above.
+For each interior budget, 200 random permutation prefixes give uniformly
+sampled correction sets; the full-correction endpoint is computed once.
+The comparisons therefore concern random corrections within these observed
+pools, not a policy for discovering previously unobserved errors.
+
+\begin{table}[!htb]
+\centering
+\caption{Full corrections in the paired archives.}
+\label{tab:archives}
+\input{../output/table.tex}
+\caption*{\footnotesize The three approximation rows predict the change from
+the proxy coefficient. Housing units are the archive's housing-price outcome
+per standard deviation of income; Reddit units are comment-score points.
+$R(N)$ is the actual change minus the sum of isolated changes. The reference-fit
+HC0 scale supplies a descriptive normalization, not a population confidence
+interval; spatial or within-thread dependence is not accounted for.}
+\end{table}
+
+Table~\ref{tab:archives} shows nonadditivity in both settings, with different
+magnitudes. In housing, summing isolated effects predicts a coefficient change
+\ArchiveHousingRatio\ times the actual change. The ratio is large partly because
+the actual endpoint change is small; the table reports both in coefficient units.
+In Reddit, the isolated sum understates the magnitude of the endpoint change by
+\ArchiveRedditUnderstatement\%. The paired-score approximation is close to the
+isolated sum in both archives. Its discrepancy should not be confused with the
+much larger error of the feature derivative, which also omits finite-amplitude
+changes in the estimating equation.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{../output/archive_paths.pdf}
+\caption{Correction paths in the paired archives. Points are mean refitted
+coefficients at the declared budgets. Shading shows the 5th--95th percentiles
+across sampled correction sets, not confidence intervals. Dashed lines show
+mean additive approximations on those same sets; isolated corrections and
+paired scores largely overlap. Lines connect the evaluated budgets.}
+\label{fig:archives}
+\end{figure}
+
+Figure~\ref{fig:archives} places the endpoint comparisons in context. Isolated
+corrections and paired scores track refits closely for small random correction
+sets; their errors grow as corrections accumulate. Reddit also has substantial
+dispersion across correction sets despite relatively modest nonadditivity.
+The housing mean path flattens as the correction budget increases. Thus neither
+the endpoint gap nor the error of the feature derivative alone describes the
+diagnostic. These exploratory results show that the joint effects are measurable
+in actual prediction archives. They do not establish their prevalence across
+applications or that accounting for them changes a verification decision.
+
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{../output/archive_errors.pdf}
+\caption{Error at each correction budget. For each sampled set, we subtract the joint refit from its additive prediction. The root mean squared error summarizes these differences without allowing overestimates and underestimates to cancel. The divisor is the reference regression's HC0 standard error, used here as a descriptive scale.}
+\end{figure}
+
+\section{Interpretation}
+A researcher who already has paired measurements can compare a shortcut against a joint refit at the correction budget of interest. The archive comparisons illustrate why a close match on small sets gives little guidance about full correction. The size of the coefficient change, its units, and how the paired observations were selected all matter. Two purposively selected datasets cannot establish how frequently the discrepancy matters elsewhere or how to select observations for future verification.
+
+\section*{Replication}
+The archive pilot fixes source-file checksums and uses the housing repository at
+commit \texttt{f4adf2d} and the Fong--Tyler Dataverse deposit, version 1.2.\footnote{
+Housing: \url{https://github.com/DanKluger/Predict-Then-Debias_Bootstrap}.
+Reddit: \url{https://doi.org/10.7910/DVN/QQHBHY}. The machine-readable source
+manifest contains the full commit identifier and file-specific download URLs.}
+The original Reddit training CSV has 2,413 rows, whereas Dataverse's converted
+tabular file has 2,412. The document-term indices match the original CSV, which
+we use without reordering. Training and validation comment IDs do not overlap;
+the archive's matrix-to-row ordering is retained. Human labels and other
+reference measurements are treated as fixed, not assumed to measure constructs
+without error.
+
+The replication files record the random seed, sampled coefficients, approximation errors, and design condition numbers. Direct least-squares fits check individual corrections on randomly selected rows and rows with large leverage or large changes in the predictors.
+
+\bibliographystyle{apalike}
+\bibliography{references}
+\end{document}

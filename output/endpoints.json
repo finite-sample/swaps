@@ -1,0 +1,64 @@
+{
+  "housing": {
+    "rows": 46418,
+    "changed_rows": 46418,
+    "proxy_coefficient": 0.37184073806533796,
+    "reference_coefficient": 0.3723784429826656,
+    "endpoint_shift": 0.0005377049173276305,
+    "reference_hc0_scale": 0.002639932371062288,
+    "proxy_design_condition": 1.7882489174100167,
+    "reference_design_condition": 1.9124480992451414,
+    "singleton_checks": {
+      "checked": 140,
+      "max_absolute_discrepancy": 1.3985485929475473e-15
+    },
+    "approximations": {
+      "singleton": {
+        "coefficient": 0.37433393296276785,
+        "signed_error": 0.001955489980102254,
+        "absolute_error_over_endpoint_shift": 3.63673441898384
+      },
+      "paired_score": {
+        "coefficient": 0.37433502011901887,
+        "signed_error": 0.001956577136353277,
+        "absolute_error_over_endpoint_shift": 3.638756264453333
+      },
+      "feature_derivative": {
+        "coefficient": 0.380152228912441,
+        "signed_error": 0.007773785929775401,
+        "absolute_error_over_endpoint_shift": 14.457345802993157
+      }
+    }
+  },
+  "reddit": {
+    "rows": 613,
+    "changed_rows": 156,
+    "proxy_coefficient": -0.5341376959781878,
+    "reference_coefficient": -0.7657273918741797,
+    "endpoint_shift": -0.23158969589599188,
+    "reference_hc0_scale": 0.44910059972499383,
+    "proxy_design_condition": 2.458490711119624,
+    "reference_design_condition": 2.7116291070162997,
+    "singleton_checks": {
+      "checked": 131,
+      "max_absolute_discrepancy": 2.005340338229189e-15
+    },
+    "approximations": {
+      "singleton": {
+        "coefficient": -0.6896344719050712,
+        "signed_error": 0.0760929199691085,
+        "absolute_error_over_endpoint_shift": 0.32856781332483037
+      },
+      "paired_score": {
+        "coefficient": -0.6863540015306078,
+        "signed_error": 0.07937339034357194,
+        "absolute_error_over_endpoint_shift": 0.3427328233947806
+      },
+      "feature_derivative": {
+        "coefficient": -1.382721003452929,
+        "signed_error": -0.6169936115787492,
+        "absolute_error_over_endpoint_shift": 2.6641669405526756
+      }
+    }
+  }
+}
